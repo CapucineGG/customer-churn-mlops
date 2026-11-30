@@ -70,27 +70,31 @@ df = pd.get_dummies(df, columns=multi_cols)
 df['Churn'] = le.fit_transform(df['Churn'])
 print(df['Churn'].value_counts())
 
-# 6. Préparation des ensembles train et test
+# 6. Préparation des ensembles train, validation et test (80 / 10 / 10)
 X = df.drop(columns=['Churn'])
 y = df['Churn']
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, stratify=y, random_state=42
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
+
+# La validation est prise dans la partie test : 10 % validation / 10 % test
+X_val, X_test, y_val, y_test = train_test_split(X_temp, y_temp, test_size=0.5, stratify=y_temp, random_state=42)
 
 # 7. Normalisation
 # fit sur train uniquement pour éviter le data leakage
 scaler = StandardScaler()
 X_train_scaled = scaler.fit_transform(X_train)
+X_val_scaled = scaler.transform(X_val)
 X_test_scaled = scaler.transform(X_test)
 
-print(f"X_train : {X_train_scaled.shape}  X_test : {X_test_scaled.shape}")
-print(f"Taux de churn train : {y_train.mean():.3f}  test : {y_test.mean():.3f}")
+print(f"X_train : {X_train_scaled.shape}  X_val : {X_val_scaled.shape}  X_test : {X_test_scaled.shape}")
+print(f"Taux de churn train : {y_train.mean():.3f}  val : {y_val.mean():.3f}  test : {y_test.mean():.3f}")
 
 # 8. Sauvegarde des ensembles prêts à l'emploi
 os.makedirs('data/processed', exist_ok=True)
 
 pd.DataFrame(X_train_scaled, columns=X.columns).to_csv('data/processed/X_train.csv', index=False)
+pd.DataFrame(X_val_scaled, columns=X.columns).to_csv('data/processed/X_val.csv', index=False)
 pd.DataFrame(X_test_scaled, columns=X.columns).to_csv('data/processed/X_test.csv', index=False)
 y_train.to_csv('data/processed/y_train.csv', index=False)
+y_val.to_csv('data/processed/y_val.csv', index=False)
 y_test.to_csv('data/processed/y_test.csv', index=False)
