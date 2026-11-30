@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, LabelEncoder
+import os
 
 # 1. Chargement du dataset
 df = pd.read_csv('data/WA_Fn-UseC_-Telco-Customer-Churn.csv')
@@ -85,3 +86,11 @@ X_test_scaled = scaler.transform(X_test)
 
 print(f"X_train : {X_train_scaled.shape}  X_test : {X_test_scaled.shape}")
 print(f"Taux de churn train : {y_train.mean():.3f}  test : {y_test.mean():.3f}")
+
+# 8. Sauvegarde des ensembles prêts à l'emploi
+os.makedirs('data/processed', exist_ok=True)
+
+pd.DataFrame(X_train_scaled, columns=X.columns).to_csv('data/processed/X_train.csv', index=False)
+pd.DataFrame(X_test_scaled, columns=X.columns).to_csv('data/processed/X_test.csv', index=False)
+y_train.to_csv('data/processed/y_train.csv', index=False)
+y_test.to_csv('data/processed/y_test.csv', index=False)
