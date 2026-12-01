@@ -1,4 +1,6 @@
 import os
+import matplotlib
+matplotlib.use("Agg")  # pas de fenêtre graphique : évite le crash Tk avec n_jobs=-1
 import matplotlib.pyplot as plt
 import pandas as pd
 import mlflow
